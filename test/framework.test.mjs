@@ -893,7 +893,7 @@ test('需求文档总根目录：不写死绝对路径，配置 > 环境变量 >
     delete process.env.DSH_REQ_DOC_ROOT
     setReqDocRoot('')
     const bare = defaultReqDocRoot()
-    assert.equal(bare, path.join(os.homedir(), '需求业务文档'), '兜底该是 <用户主目录>\\需求业务文档')
+    assert.equal(bare, path.join(os.homedir(), '需求文档'), '兜底该是 <用户主目录>\\需求文档')
     // 硬红线：**源码里不许出现写死的个人绝对路径**。
     // 只断言"兜底不等于某个字面量"是不够的（本机 homedir 恰好也在用户目录下）——
     // 所以直接扫源码与模板，从根上挡住"作者盘符被发到别人机器上"。

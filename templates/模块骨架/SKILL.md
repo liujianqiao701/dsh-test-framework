@@ -129,7 +129,7 @@ description: {{MODULE}} 模块（{{PRODUCT}} → 菜单路径「{{MENU_PATH}}」
 规范：框架级 skill **`requirement-docs`**（自动加载；**划掉的不读，但要查**）。
 
 - **本模块需求文档**：`<文件名 + 版本>` —— 在需求文档**总根目录** `{{REQ_DOC_ROOT}}\<系统>\` 下
-  （**一个子目录 = 一个系统**；**新版本需求也放同一目录** → 用前先判版本；密码见 `{{PRODUCT_DIR}}\_框架配置\环境与账密.md`，**不写进本文件**）。
+  （**实际系统目录以本机为准，用 `find_req_doc.py` 定位**；**新版本需求也放同一目录** → 用前先判版本；密码见 `{{PRODUCT_DIR}}\_框架配置\环境与账密.md`，**不写进本文件**）。
   **只知道"哪个系统的哪个文档"时别猜路径**，先定位：
   `python skills\requirement-docs\scripts\find_req_doc.py --list`（看系统清单）/
   `... find_req_doc.py --query "<关键词>" --system <系统>`（列全部候选：主线 / 版本子目录 / 历史备份 / 草稿，**默认取主线**）
