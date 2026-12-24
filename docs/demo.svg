@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" role="img" aria-labelledby="title desc">
+  <title id="title">dsh-test-framework 30 秒上手</title>
+  <desc id="desc">真实 CLI 输出节选：一条 init 命令在空文件夹里生成 AGENTS.md、框架配置、归档脚本、.git 与 .dsh skills 等 19 项，然后提示走新需求文档引导流程。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1117"/>
+      <stop offset="1" stop-color="#0b1220"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <rect width="960" height="470" fill="url(#bg)"/>
+  <g filter="url(#shadow)">
+    <rect x="20" y="18" width="920" height="430" rx="14" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  </g>
+  <path d="M20 32a14 14 0 0 1 14-14h892a14 14 0 0 1 14 14v26H20z" fill="#161b22"/>
+  <line x1="20" y1="58" x2="940" y2="58" stroke="#30363d" stroke-width="1"/>
+  <circle cx="46" cy="38" r="6" fill="#ff5f56"/>
+  <circle cx="66" cy="38" r="6" fill="#ffbd2e"/>
+  <circle cx="86" cy="38" r="6" fill="#27c93f"/>
+  <text x="112" y="43" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="13" fill="#8b949e">PowerShell — dsh-test-framework · 30 秒上手</text>
+  <text x="920" y="43" text-anchor="end" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="12" fill="#6e7681">真实运行输出 · 节选</text>
+
+  <g font-family="'Cascadia Code', 'JetBrains Mono', Consolas, 'Microsoft YaHei', monospace" font-size="15">
+    <text x="48" y="94" fill="#e6edf3"><tspan fill="#58a6ff" font-weight="bold">PS&gt;</tspan> dsh plugin --profile desktop add dsh-test-framework</text>
+    <text x="48" y="122" fill="#e6edf3"><tspan fill="#58a6ff" font-weight="bold">PS&gt;</tspan> node lib\cli.js init --product 示例产品 --root .\my-framework</text>
+
+    <text x="48" y="164" fill="#3fb950" font-weight="bold">✅ 框架骨架已生成：</text>
+    <text x="68" y="192" fill="#c9d1d9">新建 19 项：</text>
+    <text y="220"><tspan x="68" fill="#c9d1d9">+ AGENTS.md</tspan><tspan x="290" fill="#8b949e">← 测试铁律，会话自动加载</tspan></text>
+    <text y="248"><tspan x="68" fill="#c9d1d9">+ skills\</tspan><tspan x="290" fill="#8b949e">← 3 个框架级 skill 模板</tspan></text>
+    <text x="68" y="276" fill="#c9d1d9">+ 示例产品\_框架配置\框架登记.json</text>
+    <text x="68" y="304" fill="#c9d1d9">+ 示例产品\_冒泡测试\archive_reports.py</text>
+    <text y="332"><tspan x="68" fill="#c9d1d9">+ .git  .dsh\skills</tspan><tspan x="290" fill="#8b949e">← 项目根标记 + skill 入口</tspan></text>
+    <text x="68" y="360" fill="#6e7681">+ …… 共 19 项，已存在的文件一律跳过、不覆盖</text>
+
+    <text x="48" y="398" fill="#79c0ff">接下来：在 DSH 会话里走「新需求文档引导流程」，把 版本 / 拆分 /</text>
+    <text y="424" fill="#79c0ff"><tspan x="112">跨文档关联 / 环境账密 登记齐 —— </tspan><tspan fill="#f0b72f" font-weight="bold">没登记，就不放行。</tspan></text>
+  </g>
+</svg>

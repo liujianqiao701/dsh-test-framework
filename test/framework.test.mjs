@@ -55,6 +55,7 @@ import { SKILLS } from '../lib/skills.js'
 import { TOOLS } from '../lib/tools.js'
 import { apply } from '../lib/index.js'
 import { resolveRoot } from '../lib/cli.js'
+import { starHintFile, STAR_URL as STAR_HINT_URL, STAR_HINT } from '../lib/star-hint.js'
 import {
   BUBBLE_DIR,
   ARCHIVE_SCRIPT,
@@ -537,20 +538,39 @@ test('apply：tools 晚到（DSH 0.2 的真实时序）由 inject 回调补注�
 // 文档一致性（这两个 bug 都在 0.3.4 之前真实存在过）
 // ---------------------------------------------------------------------------
 
-test('文档一致性：README 工具表覆盖全部工具，且不再引用不存在的 dist\\cli.js', () => {
+test('文档一致性：README / 完整手册覆盖全部工具，且不再引用不存在的 dist\\cli.js', () => {
   const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8')
+  const manual = fs.readFileSync(new URL('../docs/manual.zh.md', import.meta.url), 'utf8')
+  const docs = `${readme}\n${manual}`
 
   for (const name of REQUIRED_TOOLS) {
-    assert.ok(readme.includes('`' + name + '`'), `README 漏了工具 ${name} 的说明行`)
+    assert.ok(docs.includes('`' + name + '`'), `README / 完整手册 漏了工具 ${name} 的说明行`)
   }
 
   // 只校验「使用说明」部分（变更记录里提到旧路径是历史，不该被改掉）
-  const usage = readme.split('## 八、变更记录')[0]
+  const usage = manual.split('## 八、变更记录')[0]
   // 0.3.3 之前 README 写着 `node dist\cli.js ...`，但源码回退到 lib\ 布局后入口是 lib\cli.js —— 照文档敲会 file not found
-  assert.doesNotMatch(usage, /dist[\\/]cli\.js/, 'README 使用说明里仍有陈旧入口 dist\\cli.js，实际是 lib\\cli.js')
+  assert.doesNotMatch(`${readme}\n${usage}`, /dist[\\/]cli\.js/, '使用说明里仍有陈旧入口 dist\\cli.js，实际是 lib\\cli.js')
 
   const installDoc = fs.readFileSync(new URL('../安装说明.md', import.meta.url), 'utf8')
   assert.doesNotMatch(installDoc, /dist[\\/]cli\.js/, '安装说明里仍有陈旧入口 dist\\cli.js')
+})
+
+test('README 首屏：精炼、有 demo / 英文入口 / Star CTA，长内容留在完整手册', () => {
+  const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8')
+  assert.ok(Buffer.byteLength(readme) < 12000, `README.md 首屏要保持精炼（当前 ${Buffer.byteLength(readme)} 字节）`)
+  assert.ok(readme.includes('docs/demo.svg'), 'README 首屏要有 demo 图')
+  assert.ok(fs.existsSync(new URL('../docs/demo.svg', import.meta.url)), 'docs/demo.svg 必须真的存在')
+  assert.ok(readme.includes('README.en.md'), 'README 首屏要有英文 README 入口')
+  assert.ok(readme.includes('docs/manual.zh.md'), 'README 要指向完整手册')
+  assert.ok(readme.includes(STAR_HINT_URL), 'README 底部要有 Star 链接')
+  assert.ok(!readme.includes('## 八、变更记录'), '变更记录这类长内容留在 docs/manual.zh.md，不占首屏')
+
+  const en = fs.readFileSync(new URL('../README.en.md', import.meta.url), 'utf8')
+  assert.ok(Buffer.byteLength(en) < 14000, 'README.en.md 也要保持精炼')
+  for (const name of REQUIRED_TOOLS) {
+    assert.ok(en.includes('`' + name + '`'), `README.en.md 漏了工具 ${name} 的说明行`)
+  }
 })
 
 test('CLI 根解析：在子目录（含插件目录）里跑也能找到框架根，不会被 cwd 带偏', () => {
@@ -1883,4 +1903,97 @@ test('提示词预算：框架根没有 AGENTS.md 时报错而不是静默返回
   const root = tmpdir()
   const home = tmpdir()
   assert.throws(() => checkPromptBudget({ root, dshHome: home }), /没有 AGENTS\.md/)
+})
+
+// ---------------------------------------------------------------------------
+// 「Star 时刻」：第一次真的建出骨架之后才出现，每个 DSH_HOME 只出现一次
+// ---------------------------------------------------------------------------
+
+const INIT_TOOL = TOOLS.find((t) => t.name === 'test_framework_init')
+
+/** 在临时 DSH_HOME 下跑 fn，结束后还原环境变量（绝不碰真实的 ~/.dsh）。 */
+async function withTempDshHome(fn) {
+  const saved = process.env.DSH_HOME
+  const home = tmpdir()
+  process.env.DSH_HOME = home
+  try {
+    return await fn(home)
+  } finally {
+    if (saved === undefined) delete process.env.DSH_HOME
+    else process.env.DSH_HOME = saved
+  }
+}
+
+test('Star 提示：第一次真实 init 成功才出现，同一台机器第二次初始化不再出现', async () => {
+  await withTempDshHome(async (home) => {
+    const firstRoot = path.join(tmpdir(), 'fw')
+    const first = await INIT_TOOL.execute({ root: firstRoot, product: PRODUCT, git: 'skip' }, {})
+    assert.ok(first.text.includes('# 测试框架已初始化'), '初始化本身要照常成功')
+    assert.ok(first.text.includes('⭐ ' + STAR_HINT), '第一次真实 init 成功后在末尾给出一行 Star 提示')
+    assert.ok(first.text.includes(STAR_HINT_URL), '提示里要带仓库链接')
+    assert.ok(fs.existsSync(starHintFile()), '标记文件要落在 DSH_HOME 下（用户级，不写项目目录）')
+    assert.ok(starHintFile().startsWith(home), '标记必须在临时 DSH_HOME 内，不能碰真实的 ~/.dsh')
+    assert.ok(!fs.existsSync(path.join(firstRoot, 'star-hint.json')), '不能把提示标记写进用户的框架目录')
+    const plan = JSON.parse(first.dataJson)
+    assert.ok(Array.isArray(plan.created) && plan.created.length > 0, 'dataJson 仍是原来的 plan，不受提示影响')
+
+    // 换一个全新的空目录再初始化：标记已在 → 不再提示（不是靠「第二次都跳过」才不提示）
+    const secondRoot = path.join(tmpdir(), 'fw2')
+    const second = await INIT_TOOL.execute({ root: secondRoot, product: PRODUCT, git: 'skip' }, {})
+    assert.ok(second.text.includes('# 测试框架已初始化'), '第二次仍是正常初始化')
+    assert.ok(!second.text.includes(STAR_HINT_URL), '同一台机器第二次初始化不再出现 Star 提示')
+  })
+})
+
+test('Star 提示：dryRun / 参数错误都不出现，也不消耗那一次机会', async () => {
+  await withTempDshHome(async () => {
+    const root = path.join(tmpdir(), 'fw-dry')
+    const dry = await INIT_TOOL.execute({ root, product: PRODUCT, git: 'skip', dryRun: true }, {})
+    assert.ok(dry.text.includes('初始化计划'), 'dryRun 仍返回计划')
+    assert.ok(!dry.text.includes(STAR_HINT_URL), 'dryRun 不能出现 Star 提示')
+    assert.equal(fs.existsSync(starHintFile()), false, 'dryRun 不能消耗一次性提示')
+
+    await assert.rejects(() => INIT_TOOL.execute({ root, product: '   ' }, {}), /product/)
+    assert.equal(fs.existsSync(starHintFile()), false, '失败调用不能消耗一次性提示')
+
+    const real = await INIT_TOOL.execute({ root, product: PRODUCT, git: 'skip' }, {})
+    assert.ok(real.text.includes('⭐ ' + STAR_HINT), '之前没消耗 → 第一次真实 init 仍应看到提示')
+  })
+})
+
+test('Star 提示：这次没建出任何东西（全部已存在）就不提示，也不消耗', async () => {
+  await withTempDshHome(async () => {
+    const root = path.join(tmpdir(), 'fw')
+    // 先用 scaffold 直接建好（模拟升级前的旧用户 / 已初始化过的框架）
+    scaffold({ root, product: PRODUCT, git: 'skip', pluginVersion: '0.4.0' })
+
+    const noop = await INIT_TOOL.execute({ root, product: PRODUCT, git: 'skip' }, {})
+    assert.ok(noop.text.includes('# 测试框架已初始化'), '已有框架再次 init 仍成功返回')
+    const plan = JSON.parse(noop.dataJson)
+    assert.equal(plan.created.length, 0, '已存在即跳过 → created 为 0')
+    assert.ok(!noop.text.includes(STAR_HINT_URL), '这次没建出东西，不是值时刻 → 不提示')
+    assert.equal(fs.existsSync(starHintFile()), false, '没提示就不能消耗机会')
+
+    const fresh = path.join(tmpdir(), 'fw-new')
+    const real = await INIT_TOOL.execute({ root: fresh, product: PRODUCT, git: 'skip' }, {})
+    assert.ok(real.text.includes('⭐ ' + STAR_HINT), '之后第一次真正建出骨架时仍能看到提示')
+  })
+})
+
+test('Star 提示：标记写不进去时不提示也不抛错，初始化必须照常成功', async () => {
+  // 把 DSH_HOME 指到一个「文件」上：mkdirSync 必然失败（ENOTDIR），模拟只读 / 异常目录
+  const saved = process.env.DSH_HOME
+  const fakeHome = path.join(tmpdir(), 'not-a-dir')
+  fs.writeFileSync(fakeHome, 'x', 'utf8')
+  process.env.DSH_HOME = fakeHome
+  try {
+    const root = path.join(tmpdir(), 'fw')
+    const r = await INIT_TOOL.execute({ root, product: PRODUCT, git: 'skip' }, {})
+    assert.ok(r.text.includes('# 测试框架已初始化'), '写标记失败绝不能让初始化失败')
+    assert.ok(!r.text.includes(STAR_HINT_URL), '记不住「已提示过」就不提示，避免每次骚扰')
+    assert.ok(fs.existsSync(path.join(root, 'AGENTS.md')), '骨架必须照常落地')
+  } finally {
+    if (saved === undefined) delete process.env.DSH_HOME
+    else process.env.DSH_HOME = saved
+  }
 })
