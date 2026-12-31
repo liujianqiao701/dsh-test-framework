@@ -88,7 +88,7 @@ Not for one-off checks against a database or an API — this framework is about 
 - [README (中文)](README.md)
 - [npm](https://www.npmjs.com/package/dsh-test-framework) · [Issues](https://github.com/liujianqiao701/dsh-test-framework/issues) · [Releases](https://github.com/liujianqiao701/dsh-test-framework/releases)
 
-MIT License · DSH `>=0.2.1-rc.1 <0.4.0-0` · Node ≥ 20
+MIT License · DSH `>=0.2.1-rc.1 <0.5.0-0` · Node ≥ 20
 
 ---
 

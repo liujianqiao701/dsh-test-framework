@@ -83,7 +83,7 @@ dsh plugin --profile desktop add dsh-test-framework
 - [README (English)](README.en.md)
 - [npm](https://www.npmjs.com/package/dsh-test-framework) · [Issues](https://github.com/liujianqiao701/dsh-test-framework/issues) · [Releases](https://github.com/liujianqiao701/dsh-test-framework/releases)
 
-MIT License ｜ 适配 DSH `>=0.2.1-rc.1 <0.4.0-0` ｜ Node ≥ 20
+MIT License ｜ 适配 DSH `>=0.2.1-rc.1 <0.5.0-0` ｜ Node ≥ 20
 
 ---
 
